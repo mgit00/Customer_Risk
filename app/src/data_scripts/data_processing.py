@@ -85,7 +85,7 @@ class DataProcessing:
         unzips data.zip if needed 
         working dir = app 
         '''
-        original_data = 'app/dataset/application_record.csv'
+        original_data = 'app/dataset/Loan.csv'
         path = Path(original_data)
 
         if path.is_file(): 
@@ -511,7 +511,7 @@ class DataProcessing:
     
 # dp= DataProcessing()
 
-# # dp.zip_data()
+# dp.zip_data()
 # dp.unzip_data()
 
 

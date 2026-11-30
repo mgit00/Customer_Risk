@@ -102,7 +102,7 @@ class Utils:
          
         logger= logging.getLogger('main_logger')
 
-        data_file = "dataset/application_record.csv"
+        data_file = "dataset/Loan.csv"
         file_path = Path(data_file)
 
         if file_path.is_file(): 
@@ -111,7 +111,7 @@ class Utils:
         else: 
             # add the file
             zip_path = "./data.zip"
-            extract_path = "./"  # current directory
+            extract_path = "./dataset/"  # current directory
             with zipfile.ZipFile(zip_path, "r") as zip_ref:
                 zip_ref.extractall(extract_path)
             logger.info('dataset folder unzipped')
