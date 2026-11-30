@@ -5,10 +5,10 @@ from sklearn.cluster import KMeans
 from utils.constants import ConstantFilenames
 from utils.schemas import KMeansExplorationBasemodel
 
-from .utils import Utils 
 from .plotting import Plotting
 
 import logging 
+import torch 
 
 class Clustering: 
     '''
@@ -31,17 +31,18 @@ class Clustering:
 
     def process_data(self) -> pd.DataFrame: 
         # read data 
-        data = Utils.read_data(ConstantFilenames.data_filename.value)
+        data = torch.load(ConstantFilenames.data_filename.value, weights_only=True ) # todo new filename 
         self.logger.debug('data is loaded for clustering ')
 
-        x,y = data.iloc[:, :-1], data.iloc[:, -1:] # df, and df (not series, makes mode code more complicated to switch between classificaiton and regression later on) 
+        # x,y = data.iloc[:, :-1], data.iloc[:, -1:] # df, and df (not series, makes mode code more complicated to switch between classificaiton and regression later on) 
 
-        trainx, testx, trainy, testy = train_test_split(x, y, test_size=.3, random_state= 1, shuffle = True)
-            # random state makes it replicable 
-            # batching not done here, done in dataloader 
-            # shuffle rows 
+        # trainx, testx, trainy, testy = train_test_split(x, y, test_size=.3, random_state= 1, shuffle = True)
+        #     # random state makes it replicable 
+        #     # batching not done here, done in dataloader 
+        #     # shuffle rows 
 
-        self.logger.info('data split is done')
+        # self.logger.info('data split is done')
+        trainx, testx, trainy, testy = data['xtrain'], data['xtest'], data['ytrain'], data['ytest']
         
         return trainx 
     

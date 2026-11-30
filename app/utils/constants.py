@@ -33,10 +33,11 @@ class ConstantFilenames(str, Enum): # changed from basemodel, keep these values 
                 ... 
     '''
     ### data processing 
-    # customer credit application file - raw data 
-    application_record = 'dataset/application_record.csv'
-    # customer history - raw data 
-    credit_record = 'dataset/credit_record.csv' 
+    # # customer credit application file - raw data 
+    # application_record = 'dataset/application_record.csv'
+    # # customer history - raw data 
+    # credit_record = 'dataset/credit_record.csv' 
+    loan_record= 'dataset/Loan.csv' # raw data 
 
 
     ### processed data 

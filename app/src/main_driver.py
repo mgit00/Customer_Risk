@@ -72,7 +72,7 @@ class MainDriver:
         '''
         given customer id, give the risk of opening credit for that customer 
         '''
-        # DONE 
+        # TODO 
         driver = PredictCustomer(customer)
         # pass onto rest of pipeline 
 
@@ -117,7 +117,7 @@ class MainDriver:
         clustering.driver()
 
 
-    # DONE 
+    # TODO 
     def train_model(self, train_args: ModelTrainingBasemodel ) -> None: # TODO return type none?? 
         '''
         train a given model with specifications 
@@ -163,13 +163,14 @@ from utils.constants import ModelType
 hd = MainDriver()
 hd.start_app()
 # hd.process_data()
+# hd.explore_kvalues(KMeansExplorationBasemodel(k_values= (5, 40)))
 '''
 ### WORKING 
 # hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .0001, batch_size = 64, epochs= 15, load_model = False))
 # hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .001, epochs= 2, load_model = True))
 '''
 # hd.process_data()
-hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .0001, batch_size = 200, epochs= 20, load_model = True))
+hd.train_model(ModelTrainingBasemodel(model_type= ModelType.autoencoder_kmeans_fnn, lr = .0001, batch_size = 200, epochs= 20, load_model = False))
 
 # hd.calculate_customer_risk(CustomerAttributes())
 
