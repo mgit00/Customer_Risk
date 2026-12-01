@@ -18,10 +18,10 @@ from fastapi.responses import FileResponse
 from contextlib import asynccontextmanager
 
 from src.main_driver import MainDriver
-from utils.schemas import CustomerAttributes, KMeansExplorationBasemodel, ModelTrainingBasemodel
+from utils.schemas import CustomerAttributes, KMeansExplorationBasemodel, ModelTrainingBasemodel, DriftDataBasemodel
 from utils.constants import ConstantFilenames
 
-
+import shutil 
 
 
 @asynccontextmanager
@@ -82,23 +82,21 @@ def prediction_pipeline(request: Request, customer: CustomerAttributes):
  
     return value 
 
+
+
 @app.post('/data_management/process_data/')
-def processing_data(request: Request): 
+def processing_data(request: Request, drift_data: None| DriftDataBasemodel): 
     '''
-    this is called for putting the data through the processing pipeline 
+    this is called for putting the data through the processing pipeline
+        creates the processing pipeline 
+    it only has to be done once  
     '''
-    request.app.state.main_driver.process_data()
+    request.app.state.main_driver.process_data(drift_data)
 
     return 'current data is processed'
 
-@app.post('/data_management/add_data/')
-def adding_data(): 
-    '''
-    # TODO add to pd df 
-    '''
 
-    # print('added data, data is now in shape: {}')
-    pass 
+
 
 @app.post('/models/explore_kvalues/') # kmeans_args inferred 
 def exploring_kvalues(request: Request, kmeans_args: KMeansExplorationBasemodel): 

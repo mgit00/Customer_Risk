@@ -6,7 +6,7 @@ develop the structure, with api endpoints in mind
 import logging 
 from utils.schemas import ConfigSettingsBasemodel
 from pipeline.utils import Utils
-from utils.schemas import CustomerAttributes, ModelTrainingBasemodel, KMeansExplorationBasemodel
+from utils.schemas import CustomerAttributes, ModelTrainingBasemodel, KMeansExplorationBasemodel, DriftDataBasemodel
 from utils.constants import ConstantFilenames
 
 from src.data_scripts.data_processing import DataProcessing
@@ -14,6 +14,7 @@ from pipeline.model_helper import ModelHelper
 from pipeline.clustering import Clustering
 
 from pipeline.predict import PredictCustomer
+from src.data_scripts.drift_data import DriftData
 
 # global, can move to seperate file later on if there are more global states to track 
     # this is simple for now, so define here 
@@ -92,20 +93,27 @@ class MainDriver:
 
 
     # DONE 
-    def process_data(self) -> None: 
+    def process_data(self, drift_data: None | DriftDataBasemodel ) -> None: 
         '''
         process the raw data using the data pipeline 
-        produce the k means curve plot to help choose k value when training
+        produce the data drifted data if needed 
         
         this does: 
         data processing 
-        kmeans k choosing  
+        data drift 
         '''
-        # this starts off the pipeline 
-        self.logger.debug('begin data processing')
-        dataprocessingclass = DataProcessing()
-        dataprocessingclass.driver()
-        self.logger.debug('finished data processing')
+        if not drift_data: 
+            # this starts off the pipeline 
+            self.logger.debug('begin data processing')
+            dataprocessingclass = DataProcessing()
+            dataprocessingclass.driver()
+            self.logger.debug('finished data processing')
+        else: 
+            self.logger.debug(f'begin data drift process: {drift_data.model_dump()}')
+            datadriftclass = DriftData()
+            datadriftclass.drift_driver(drift_data)
+            self.logger.debug('finished data drift')
+
         pass 
 
     # DONE
@@ -162,7 +170,7 @@ class HelperDriver:
 from utils.constants import ModelType
 hd = MainDriver()
 hd.start_app()
-hd.process_data()
+# hd.process_data( DriftDataBasemodel() )
 # hd.explore_kvalues(KMeansExplorationBasemodel(k_values= (5, 40)))
 '''
 ### WORKING 
@@ -170,7 +178,7 @@ hd.process_data()
 # hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .001, epochs= 2, load_model = True))
 '''
 # hd.process_data()
-# hd.train_model(ModelTrainingBasemodel(model_type= ModelType.autoencoder_kmeans_fnn, lr = .0001, batch_size = 200, epochs= 20, load_model = False))
+hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .0001, batch_size = 200, epochs= 10, load_model = False))
 
 # hd.calculate_customer_risk(CustomerAttributes())
 

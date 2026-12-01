@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel, model_validator, PrivateAttr, computed_field
+from pydantic import BaseModel, model_validator, PrivateAttr, computed_field, Field
 from typing import Literal # Self, for 3.11 or higher 
 
 from utils.constants import ModelType
@@ -142,7 +142,19 @@ class ModelTrainingBasemodel(BaseModel): # subclass
 
 
     
+class DriftDataBasemodel(BaseModel): 
+    '''
+    this will be used in api call to see how the data should be drifted
+    '''
+    # ge = greater than or equal to, gt= greater than 
 
+    sample_percentage: int = Field(default = 10, gt= 0 , lt= 100  )
+    shift_multiplicative: float = Field (default = .10, gt=-2, lt= 2) # default = +.1 of standard deviation
+
+
+    # can be set later on if wanted: 
+    _gaussian_mixture_components: int = PrivateAttr(default= 1 ) # n_compnents for gaussian misture 
+        # controls how many curves the data will have 
 
 
 

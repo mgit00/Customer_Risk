@@ -148,6 +148,8 @@ class DataProcessing:
             # save the following: y_pipeline, x_pipeline, xtrain, xtest, ytrain, ytest
         self.saving_data(None, x_pipeline, xtrain, xtest, ytrain, ytest)
 
+
+
     # def processing_(self): 
     #     '''
     #     load in original data
@@ -188,7 +190,7 @@ class DataProcessing:
 
 
     ### processing functions 
-    def saving_data(self, y_pipeline: BaseEstimator|None , x_pipeline: BaseEstimator, 
+    def saving_data(self, y_pipeline: BaseEstimator|None , x_pipeline: BaseEstimator|None, 
                     xtrain: pd.DataFrame, xtest: pd.DataFrame, 
                     ytrain: pd.DataFrame, ytest: pd.DataFrame) -> None : 
         '''
@@ -204,8 +206,9 @@ class DataProcessing:
         if y_pipeline: 
             with open('dataset/processed/y_pipeline.pkl', 'wb') as file: 
                 cloudpickle.dump(y_pipeline, file ) 
-        with open('dataset/processed/x_pipeline.pkl', 'wb') as file: 
-            cloudpickle.dump(x_pipeline, file )
+        if x_pipeline:
+            with open('dataset/processed/x_pipeline.pkl', 'wb') as file: 
+                cloudpickle.dump(x_pipeline, file )
         self.logger.debug('saved pipelines')
 
 
@@ -214,7 +217,6 @@ class DataProcessing:
         xtest.to_csv('dataset/processed/xtest.csv', index= False)
         ytrain.to_csv('dataset/processed/ytrain.csv', index= False)
         ytest.to_csv('dataset/processed/ytest.csv', index= False)
-
 
         # save data as tensors (float 32 for inputs, long for targets)
         torch.save({
