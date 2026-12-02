@@ -36,6 +36,7 @@ from utils.constants import ConstantFilenames
 import pandas as pd 
 import numpy as np 
 import torch
+import json 
 
 from sklearn.model_selection import train_test_split
 
@@ -192,7 +193,8 @@ class DataProcessing:
     ### processing functions 
     def saving_data(self, y_pipeline: BaseEstimator|None , x_pipeline: BaseEstimator|None, 
                     xtrain: pd.DataFrame, xtest: pd.DataFrame, 
-                    ytrain: pd.DataFrame, ytest: pd.DataFrame) -> None : 
+                    ytrain: pd.DataFrame, ytest: pd.DataFrame, 
+                    augmented_data:bool = False) -> None : 
         '''
         this saves multiple things: 
             pipelines to pkl files 
@@ -219,14 +221,48 @@ class DataProcessing:
         ytest.to_csv('dataset/processed/ytest.csv', index= False)
 
         # save data as tensors (float 32 for inputs, long for targets)
-        torch.save({
+        torch_data = {
             'xtrain': torch.tensor(xtrain.values, dtype = torch.float32), 
             'xtest': torch.tensor(xtest.values, dtype = torch.float32), 
             'ytrain': torch.tensor(ytrain.values, dtype = torch.long), 
             'ytest': torch.tensor(ytest.values, dtype = torch.long)
-        } , 'dataset/processed/torch_data.pt')
-        self.logger.debug('saved data')
+        }
 
+        # in either original or augmented data, the augmented baseline gets set to regular data 
+        if not augmented_data: 
+            torch.save(torch_data ,ConstantFilenames.data_filename.value) # 'dataset/processed/torch_data.pt'
+        torch.save(torch_data ,ConstantFilenames.augmented_data_filename.value)
+
+        self.logger.debug(f'saved data for {"torch_data" if not augmented_data else "augmented torch data only"}')
+
+        # save the statistics 
+        if not augmented_data: 
+            self.saving_data_statistics(torch_data, False ) # set current data statistics 
+        self.saving_data_statistics(torch_data, True ) # reset base for augmented data too 
+
+        return 
+
+    def saving_data_statistics(self, torch_data:dict [str, torch.Tensor], augmented_data: bool   ) -> None : 
+        '''
+        save the statistics for the xtrain now, this will be used for data drift 
+        z drift scores are with: means and sd of current dataset 
+        '''
+        if not augmented_data: 
+            path = Path( ConstantFilenames.data_statistics.value )
+        else: 
+            path =Path (ConstantFilenames.augmented_data_statistics.value )
+
+        data = torch_data['xtrain']     
+        
+        statistics = {'shape': list(data.shape), 
+                      'mean': data.mean(dim=0).cpu().tolist(), # to cpu if data is on gpu 
+                      'standard_deviation' : data.std(dim =0 ).cpu().tolist()}
+
+        with path.open('w', encoding = 'utf-8') as opened_file: 
+            # json.dump(statistics, opened_file, ensure_ascii=False)
+            opened_file.write(json.dumps(statistics, indent = 4, ensure_ascii=False))
+
+        self.logger.debug(f'saved statistics for {"current training torch data" if not augmented_data else "augmented torch data"}')
         return 
 
 

@@ -13,7 +13,7 @@ from src.data_scripts.data_processing import DataProcessing
 from pipeline.model_helper import ModelHelper
 from pipeline.clustering import Clustering
 
-from pipeline.predict import PredictCustomer
+from src.model_scripts.predict import Predict
 from src.data_scripts.drift_data import DriftData
 
 # global, can move to seperate file later on if there are more global states to track 
@@ -74,20 +74,20 @@ class MainDriver:
         given customer id, give the risk of opening credit for that customer 
         '''
         # TODO 
-        driver = PredictCustomer(customer)
+        driver = Predict()
         # pass onto rest of pipeline 
 
-        if not driver.check_requirements(): 
-            # raise HTTPException(status_code=404, detail="not all models are made")
-            return False, "not all models are made"
+        # if not driver.check_requirements(): 
+        #     # raise HTTPException(status_code=404, detail="not all models are made")
+        #     return False, "not all models are made"
         
-        if not driver.check_customer(): # check if customer exists in df 
-            # raise HTTPException(status_code=404, detail="customer id not found in dataset")
-            return False, "customer id not found in dataset"
+        # if not driver.check_customer(): # check if customer exists in df 
+        #     # raise HTTPException(status_code=404, detail="customer id not found in dataset")
+        #     return False, "customer id not found in dataset"
     
-        pred = driver.get_prediction()
+        pred = driver.prediction(customer)
             # sets off pipeline 
-        self.logger.info(f'customer {customer.id_number} is labeled as {pred}')
+        self.logger.info(f'model predicts: {pred}')
         return True, pred 
         pass 
 
@@ -113,7 +113,6 @@ class MainDriver:
             datadriftclass = DriftData()
             datadriftclass.drift_driver(drift_data)
             self.logger.debug('finished data drift')
-
         pass 
 
     # DONE
@@ -125,8 +124,8 @@ class MainDriver:
         clustering.driver()
 
 
-    # TODO 
-    def train_model(self, train_args: ModelTrainingBasemodel ) -> None: # TODO return type none?? 
+    # DONE 
+    def train_model(self, train_args: ModelTrainingBasemodel ) -> None: 
         '''
         train a given model with specifications 
         specifications can be done with fastapi endpoint intake 
@@ -138,7 +137,6 @@ class MainDriver:
             # build modular code so that i can reuse sections as needed 
         modelhelper = ModelHelper(train_args)
         modelhelper.driver()
-
 
         pass 
 
@@ -167,9 +165,9 @@ class HelperDriver:
         logger.debug('finshed logger initialization')
 
 
-from utils.constants import ModelType
-hd = MainDriver()
-hd.start_app()
+# from utils.constants import ModelType
+# hd = MainDriver()
+# hd.start_app()
 # hd.process_data( DriftDataBasemodel() )
 # hd.explore_kvalues(KMeansExplorationBasemodel(k_values= (5, 40)))
 '''
@@ -178,7 +176,7 @@ hd.start_app()
 # hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .001, epochs= 2, load_model = True))
 '''
 # hd.process_data()
-hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .0001, batch_size = 200, epochs= 10, load_model = False))
+# hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .0001, batch_size = 200, epochs= 10, load_model = False))
 
 # hd.calculate_customer_risk(CustomerAttributes())
 

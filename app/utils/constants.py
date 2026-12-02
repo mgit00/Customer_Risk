@@ -14,6 +14,12 @@ class ModelType(str, Enum):
     kmeans_fnn = 'kmeans_fnn_model'
     autoencoder_kmeans_fnn = 'autoencoder_kmeans_fnn_model'
 
+class ModelSettings(int, Enum): 
+    '''
+    model settings across application
+    '''
+    input_size = 53
+    output_size = 2 
 
 class ConstantFilenames(str, Enum): # changed from basemodel, keep these values static  
     '''
@@ -41,9 +47,13 @@ class ConstantFilenames(str, Enum): # changed from basemodel, keep these values 
 
 
     ### processed data 
-    # saved processed data file 
+    # saved processed data file, used for model training 
     data_filename = 'dataset/processed/torch_data.pt'
-
+    # augmented data file, used to check if data has drifted 
+    augmented_data_filename= 'dataset/processed/augmented_torch_data.pt'
+    # data statistics file
+    data_statistics = 'dataset/processed_statistics/torch_data.json'
+    augmented_data_statistics = 'dataset/processed_statistics/augmented_torch_data.json'
 
 
     ### for clustering model saving: 

@@ -19,7 +19,7 @@ from torch.utils.data import WeightedRandomSampler
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report
 
-class ModelHelper: # FIXME want to take in processed data 
+class ModelHelper: 
     '''
     model helper class to implement needed functions for train.py 
     - load + split data into x and y 

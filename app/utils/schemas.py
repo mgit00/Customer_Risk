@@ -19,12 +19,66 @@ class CustomerAttributes(BaseModel):
     '''
     create customer attribute model used for the fastapi connection
 
-    gets the customer id 
     # instantiate with ** {dictionary}
     # access with CustomerAttributes_instance.key_value 
     '''
-    id_number: int =  5008804
+    application_year: int = Field(default = 2026, ge= 2017, le = 2072) 
+    application_month: int = Field(default = 1, ge=1, le=12)
+    application_day: int = Field(default=1, ge= 1, le= 31)
+    # ApplicationData: str = PrivateAttr(default = '')
 
+    # @model_validator(mode = 'after')
+    # def add_in_defaults(self) ->'CustomerAttributes':  # Self: or -> 'CustomerAttributes' : 
+    #     '''
+    #     using model validator to auto populate the 
+    #     '''
+    #     self.ApplicationDate= f'{self.application_year}-{self.application_month}-{self.application_day}'
+    #     return self 
+    @computed_field 
+    @property 
+    def ApplicationDate(self)-> str:  # will be provided with model_dump(), but not in api 
+        return f'{self.application_year}-{self.application_month}-{self.application_day}'
+
+
+    Age: int = Field(default = 40, ge=0) 
+    AnnualIncome: int = Field(default = 39948, ge=0) 
+    CreditScore: int = Field(default = 617, ge=0) 
+    EmploymentStatus: Literal['Employed', 'Self-Employed', 'Unemployed'] = 'Employed'
+    EducationLevel: Literal['High School','Associate', 'Bachelor', 'Master', 'Doctorate'] = 'Master'
+    Experience: int = Field(default = 22, ge=0) 
+    LoanAmount: int = Field(default = 13152, ge=0) 
+    LoanDuration: int = Field(default = 48, ge=0) 
+    MaritalStatus: Literal['Married', 'Single', 'Divorced', 'Widowed']= 'Married'
+    NumberOfDependents: int = Field(default = 2, ge=0) 
+    HomeOwnershipStatus: Literal['Own', 'Mortgage', 'Rent', 'Other']= 'Own'
+    MonthlyDebtPayments: int = Field(default = 183, ge=0) 
+    CreditCardUtilizationRate: float = Field(default = 0.354418, ge=0) 
+    NumberOfOpenCreditLines: int = Field(default = 1, ge=0) 
+    NumberOfCreditInquiries: int = Field(default = 2, ge=0) 
+    DebtToIncomeRatio: float = Field(default = 0.358336, ge=0, le= 1) 
+    BankruptcyHistory: int = Field(default = 0, ge=0) 
+    LoanPurpose: Literal['Home', 'Debt Consolidation', 'Education', 'Other', 'Auto']= 'Home'
+    PreviousLoanDefaults: int = Field(default = 0, ge=0) 
+    PaymentHistory: int = Field(default = 29, ge=0) 
+    LengthOfCreditHistory: int = Field(default = 9, ge=0) 
+    SavingsAccountBalance: int = Field(default = 7632, ge=0) 
+    CheckingAccountBalance: int = Field(default = 1202, ge=0) 
+    TotalAssets: int = Field(default = 146111, ge=0) 
+    TotalLiabilities: int = Field(default = 19183, ge=0) 
+    MonthlyIncome: float = Field(default = 3329.000000, ge=0) 
+    UtilityBillsPaymentHistory: float = Field(default = 0.724972, ge=0, le= 1) 
+    JobTenure: int = Field(default = 11, ge=0) 
+    NetWorth: int = Field(default = 126928, ge=0) 
+    BaseInterestRate: float = Field(default = 0.199652, ge=0) 
+    InterestRate: float = Field(default = 0.227590, ge=0) 
+    MonthlyLoanPayment: float = Field(default = 419.805992, ge=0) 
+    TotalDebtToIncomeRatio: float = Field(default = 0.181077, ge=0) 
+
+    @computed_field
+    @property
+    def RiskScore(self) -> int: 
+        ''' not used, just needed for pipeline transformation'''
+        return 0 
 
 class KMeansExplorationBasemodel(BaseModel): 
     '''
