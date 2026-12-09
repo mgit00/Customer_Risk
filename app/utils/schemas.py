@@ -116,6 +116,7 @@ class ModelTrainingBasemodel(BaseModel): # subclass
     epochs: int = 3 
     # not needed for all models
     hidden_sizes :list[int] = [30, 20 ]
+    output_size : int = 2 
     k_value: int| None = 11 
 
 

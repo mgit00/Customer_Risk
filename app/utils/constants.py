@@ -21,6 +21,17 @@ class ModelSettings(int, Enum):
     input_size = 53
     output_size = 2 
 
+class Levels(Enum): 
+    '''
+    used to choose argument choices
+    '''
+    TRAIN= 'train'
+    TEST= 'test'
+class LossFunc(Enum): 
+    MSE= 'mse'
+    CrossEntropyLoss= 'cel'
+
+
 class ConstantFilenames(str, Enum): # changed from basemodel, keep these values static  
     '''
     class to deal with data processing pipeline filenames 

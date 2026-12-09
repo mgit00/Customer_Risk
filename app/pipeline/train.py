@@ -85,7 +85,7 @@ class Train:
             # these are specific to 1 call fo this function 
         mode = LossFunc.MSE if loss_func.__class__.__name__ == 'MSELoss' else LossFunc.CrossEntropyLoss
         # mode= LossFunc.CrossEntropyLoss
-        if mode == 'cel': loss_func = CrossEntropyLoss(weight=torch.sqrt(self.weights).to(device))
+        if mode == 'cel': loss_func = CrossEntropyLoss(weight=torch.sqrt(self.weights).to(device)) # FIXME 
         modelmetrics= ModelMetrics(self.args, mode = mode )
         modelmetrics.initialize_metrics()
 

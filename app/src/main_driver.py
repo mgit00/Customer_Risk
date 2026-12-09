@@ -176,7 +176,7 @@ class HelperDriver:
 # hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .001, epochs= 2, load_model = True))
 '''
 # hd.process_data()
-# hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .0001, batch_size = 200, epochs= 10, load_model = False))
+# hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .0001, batch_size = 200, epochs= 2, load_model = True))
 
 # hd.calculate_customer_risk(CustomerAttributes())
 
