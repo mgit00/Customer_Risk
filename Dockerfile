@@ -15,7 +15,8 @@ COPY ./app/requirements_pip.txt /code/requirements.txt
     # --no-cache-dir since no need to cache inside 
     # pip install will be run once in the container, so keeping cache is taking uncessary space 
     # prevents bloated image 
-RUN pip install --no-cache-dir -r /code/requirements.txt 
+RUN pip install --no-cache-dir -r /code/requirements.txt awslambdaric
+    # awslambdaric (required so images run on AWS Lambda)
 
 # have to add python path, since commands should be run base directory of code 
     # note file structure creaed by below command: code/api_framework/main.py
@@ -28,4 +29,4 @@ COPY ./app/ /code/
 
 EXPOSE 8000 
 
-CMD ["python", "-m", "api_framework.main"] # FIXME call from src.main now 
+CMD ["python", "-m", "src.main"] 

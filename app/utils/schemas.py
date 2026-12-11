@@ -103,7 +103,7 @@ class ModelParamsBasemodel(BaseModel):
     batch_size: int = 64 # 32 1000 before, causing majority class collapse 
     lr: float = .0001 
     
-    max_epochs: int = 100
+    max_epochs: int = 50
     # not needed for all models
     hidden_sizes :list[int] = [30, 20 ]
     k_value: int| None = 11 

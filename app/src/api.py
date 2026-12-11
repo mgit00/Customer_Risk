@@ -130,7 +130,7 @@ def manage_data(request: Request, option: Literal['reset_to_original_data', 'dri
 
 
 @app.post('/update_model_training')
-def automatic_training(request: Request, specified_training_args: ModelParamsBasemodel= Depends()): 
+def automatic_training(specified_training_args: ModelParamsBasemodel= Depends()): # removed request for lambda handler
     '''
     This automatrically retrains all models if data has drifted too far. 
     In the case that the data has drifted, the augmented data will be incorporated into training data. 
@@ -167,10 +167,15 @@ def automatic_training(request: Request, specified_training_args: ModelParamsBas
     kmeans_fnn= ModelTrainingBasemodel(** specified_training_args.model_dump(), model_type=ModelType.kmeans_fnn)
     autoencoder_fnn =ModelTrainingBasemodel(** specified_training_args.model_dump(), model_type=ModelType.autoencoder_fnn)
 
-    request.app.state.main_driver.train_model(slp)
-    request.app.state.main_driver.train_model(fnn)
-    request.app.state.main_driver.train_model(kmeans_fnn)
-    request.app.state.main_driver.train_model(autoencoder_fnn)
+    # request.app.state.main_driver.train_model(slp)
+    # request.app.state.main_driver.train_model(fnn)
+    # request.app.state.main_driver.train_model(kmeans_fnn)
+    # request.app.state.main_driver.train_model(autoencoder_fnn)
+    main_driver= MainDriver()
+    main_driver.train_model(slp)
+    main_driver.train_model(fnn)
+    main_driver.train_model(kmeans_fnn)
+    main_driver.train_model(autoencoder_fnn)
 
 
     # make plot with all of the models data 
