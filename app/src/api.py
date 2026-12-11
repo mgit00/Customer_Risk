@@ -18,14 +18,16 @@ from fastapi.responses import FileResponse
 from contextlib import asynccontextmanager
 
 from src.main_driver import MainDriver
-from utils.schemas import CustomerAttributes, KMeansExplorationBasemodel, ModelTrainingBasemodel, DriftDataBasemodel
+from utils.schemas import CustomerAttributes, KMeansExplorationBasemodel, ModelParamsBasemodel, DriftDataBasemodel, ModelTrainingBasemodel
 from utils.constants import ConstantFilenames
 from src.data_scripts.drift_data import DriftData
 from src.data_scripts.data_processing import DataProcessing
+from src.model_scripts.auto_train import AutoTrain
 
 from typing import Literal
 import json 
 from pathlib import Path 
+import base64
 
 
 @asynccontextmanager
@@ -89,20 +91,85 @@ def prediction_pipeline(request: Request, customer: CustomerAttributes = Depends
  
     return 'model predicts: ' + value 
 
-
-@app.post('/data_management/process_data/')
-# def processing_data(request: Request, drift_data: bool, drift_settings: DriftDataBasemodel = DriftDataBasemodel() ): 
-def processing_data(request: Request, drift_data: bool, drift_settings: DriftDataBasemodel = Depends() ): 
+@app.post('/data_management')
+def manage_data(request: Request, option: Literal['reset_to_original_data', 'drift_data'], drift_settings: DriftDataBasemodel = Depends()): 
     '''
-    this is called for putting the data through the processing pipeline
-        creates the processing pipeline 
-    if setting drift_data, then it shifts data 
+    this function manages data 
+    this will be called by the user 
+    the options are to:  
+        -reset the data to the original data and perform processing 
+        - or to drift the existing data
     '''
-    request.app.state.main_driver.process_data( drift_settings if drift_data else None)
+    if option == 'reset_to_original_data': 
+        request.app.state.main_driver.process_data(drift_data = None)
 
-    return 'original data is processed' if not drift_data else 'data is augmented'
+    else: # option to drift data 
+        request.app.state.main_driver.process_data(drift_data = drift_settings)
 
-@app.post('/data_management/data_drift/')
+    # just return json loads 
+    current_path = Path( ConstantFilenames.data_statistics.value )
+    augmented_path = Path (ConstantFilenames.augmented_data_statistics.value )
+    
+    with current_path.open('r', encoding = 'utf-8') as open_file: 
+        current = json.load(open_file)
+    with augmented_path.open('r', encoding = 'utf-8') as open_file: 
+        augmented = json.load(open_file) 
+
+    return {'status' : 'original data is processed' if option == 'reset_to_original_data' else 'data is augmented', 
+             'current dataset': current, 'drifted dataset': augmented}
+
+
+@app.post('/update_model_training')
+def automatic_training(request: Request, specified_training_args: ModelParamsBasemodel= Depends()): 
+    '''
+    this does automatic model retraining depending on the state of the data 
+    this is called by the deploiyment service automatically 
+    synchronous functions, try to do assynchronous def later on to prevent freezing of api # TODO 
+    
+    can try StreamingResponse with yield later on if updating withoug swaggerui, but uncessary for now 
+    '''
+
+    # adjust training args to get full args 
+    training_args = ModelTrainingBasemodel(** specified_training_args.model_dump()) # turn into dict and process through subclass
+    
+    # run the steps 
+    # check if data has drifted 
+    checking_drift, message= DriftData.check_drift()
+
+    if checking_drift: # True, significant drift 
+        pass  
+    else: # no significant drift 
+        return message
+
+    # there is significatn drift, so incorporate data  # FIXME 
+    DriftData.overwrite_drift()
+
+
+    print(f'training args: {training_args.model_dump()}')
+    # data is incorporated, now retraining model 
+    request.app.state.main_driver.train_model(training_args)
+    # autotrain= AutoTrain()
+    # # autotrain.train_slp()
+    # autotrain.train_fnn()
+
+    return FileResponse(training_args.plot_filepath + 'losses.png', media_type = 'image/png', 
+                        headers= {
+                            'messages': json.dumps([message, 'data augmented with drifted data', 'model is trained and saved'])
+                        })
+
+# @app.post('/data_management/process_data/')
+# # def processing_data(request: Request, drift_data: bool, drift_settings: DriftDataBasemodel = DriftDataBasemodel() ): 
+# def processing_data(request: Request, drift_data: bool, drift_settings: DriftDataBasemodel = Depends() ): 
+#     '''
+#     this is called for putting the data through the processing pipeline
+#         creates the processing pipeline 
+#     if setting drift_data, then it shifts data 
+#     '''
+#     request.app.state.main_driver.process_data( drift_settings if drift_data else None)
+
+#     return 'original data is processed' if not drift_data else 'data is augmented'
+
+@app.post('/peek/data_drift/')
 def data_drifting(option: Literal['check_if_data_drifted', 'incorporate_drift', 'view_drift_stats']): 
     if option == 'check_if_data_drifted': 
         # checking 
@@ -123,7 +190,7 @@ def data_drifting(option: Literal['check_if_data_drifted', 'incorporate_drift', 
         return {'current dataset': current, 'drifted dataset': augmented}
 
 
-@app.post('/models/explore_kvalues/') # kmeans_args inferred 
+@app.post('/peek/explore_kvalues/') # kmeans_args inferred 
 def exploring_kvalues(request: Request, kmeans_args: KMeansExplorationBasemodel = Depends()): 
     '''
     view kmeans algorithm at different k values 
@@ -137,23 +204,16 @@ def exploring_kvalues(request: Request, kmeans_args: KMeansExplorationBasemodel 
 
 
 
-@app.post('/models/train_model/') # args inferred 
-def training_model(request: Request, training_args: ModelTrainingBasemodel= Depends()): # can do Annotated[ModelTrainingBasemodel, Form()]
-    '''
-    train the model 
-    '''
-    # run the training pipeline 
-    request.app.state.main_driver.train_model(training_args)
+# @app.post('/explore/train_model/') # args inferred 
+# def training_model(request: Request, training_args: ModelTrainingBasemodel= Depends()): # can do Annotated[ModelTrainingBasemodel, Form()]
+#     '''
+#     train the model 
+#     '''
+#     # run the training pipeline 
+#     request.app.state.main_driver.train_model(training_args)
 
-    # return the loss image 
-    return FileResponse(training_args.plot_filepath + 'losses.png', media_type = 'image/png')
-
-
+#     # return the loss image 
+#     return FileResponse(training_args.plot_filepath + 'losses.png', media_type = 'image/png')
 
 
-
-@app.post('/train_models/slp/')
-def temp(request: Request, training_args)
-
-    if config.model_type == 'slp': 
 
