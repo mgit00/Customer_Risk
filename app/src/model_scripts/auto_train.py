@@ -154,7 +154,7 @@ class AutoTrain:
                                     'cel' if isinstance(loss_func, CrossEntropyLoss) else 'mse', 
                                     device )
 
-        # FIXME if loading in: 
+        # if loading in: 
             # update model state dict 
             # update optiomizer state dict 
             # update modelmetrics 

@@ -13,8 +13,7 @@ class ModelType(str, Enum):
     fnn = 'fnn_model'
     kmeans_fnn = 'kmeans_fnn_model'
     autoencoder_fnn = 'autoencoder_fnn_model'
-    # decision_tree = 'decision_tree_model'
-    # autoencoder_kmeans_fnn = 'autoencoder_kmeans_fnn_model'
+
 
 
 

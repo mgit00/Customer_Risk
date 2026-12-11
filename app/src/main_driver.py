@@ -73,18 +73,9 @@ class MainDriver:
         '''
         given customer id, give the risk of opening credit for that customer 
         '''
-        # TODO 
         driver = Predict()
         # pass onto rest of pipeline 
 
-        # if not driver.check_requirements(): 
-        #     # raise HTTPException(status_code=404, detail="not all models are made")
-        #     return False, "not all models are made"
-        
-        # if not driver.check_customer(): # check if customer exists in df 
-        #     # raise HTTPException(status_code=404, detail="customer id not found in dataset")
-        #     return False, "customer id not found in dataset"
-    
         pred = driver.prediction(customer)
             # sets off pipeline 
         self.logger.info(f'model predicts: {pred}')

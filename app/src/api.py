@@ -28,7 +28,7 @@ from utils.plotting import Plotting
 from typing import Literal
 import json 
 from pathlib import Path 
-from mangum import Mangum 
+# from mangum import Mangum 
 
 
 @asynccontextmanager
@@ -231,6 +231,6 @@ def exploring_kvalues(request: Request, kmeans_args: KMeansExplorationBasemodel 
 
 
 
-# for lambda AWS, it gives lambda json events, but fastapi needs standard web requests 
-# mangum translates this 
-api_handler = Mangum(app)
+# # for lambda AWS, it gives lambda json events, but fastapi needs standard web requests 
+# # mangum translates this 
+# api_handler = Mangum(app)
