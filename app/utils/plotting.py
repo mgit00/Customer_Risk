@@ -5,6 +5,7 @@ from utils.constants import ConstantFilenames
 import matplotlib.pyplot as plt 
 
 from utils.schemas import ModelTrainingBasemodel
+from torch import load as torchload
 
 plt.set_loglevel('warning')
 
@@ -109,3 +110,38 @@ class Plotting:
         self.logger.info('plot saved to: ' + filename)
         # plt.show()
         return 
+
+
+    def combine_all_plots(self, * model_basemodels: ModelTrainingBasemodel): # list of filenames  
+        ''' this function combines all loss plots, making it easier to display in api '''
+
+        fig, axes = plt.subplots(1, len(model_basemodels), figsize = (10, 6))
+
+        # makes sure that  is always iterable even if only 1 model is passed
+        if len(model_basemodels) == 1:
+            axes = [axes]
+
+        # get all loss data from each of the models 
+            # use mmap = true for keeping the file in virtual memory instead of copying all tensors into RAM
+        # for model in model_basemodels: # plots everythiong on 1 plot 
+        for ax, model in zip (axes, model_basemodels):  
+            # load into virtual memory 
+            state= torchload(model.model_filename, weights_only=False, mmap = True)
+             
+            # get loss_data 
+            ax.plot(range(state['epochs']), state['losses'], label = 'Train Losses' )
+            ax.plot(range(state['epochs']), state['losses_test'], label = 'Test Losses' )
+                    
+            # set plot details 
+            ax.set_title(f'Train and Test Losses for: {state["args"].model_type.name}' )
+            ax.set_xlabel('Epochs')
+            ax.set_ylabel("Loss")
+            ax.tick_params(axis="x", rotation=30)
+            ax.legend()
+
+
+        fig.suptitle("Train vs. Test Loss for Each Model", fontsize=15, fontweight="bold")
+        plt.tight_layout()
+        # plt.show()
+        fig.savefig(ConstantFilenames.all_model_losses_plot, bbox_inches="tight")
+        self.logger.info('full plot saved to: ' + ConstantFilenames.all_model_losses_plot)

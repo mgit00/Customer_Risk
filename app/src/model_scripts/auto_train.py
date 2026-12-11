@@ -14,12 +14,15 @@ import pickle
 from utils.constants import ConstantFilenames
 from utils.schemas import ModelTrainingBasemodel
 from src.model_scripts.models import FNN, SLP, KMeansFNN, AutoencoderFNN
-from src.model_scripts.trackers.metrics import Metrics
+from src.model_scripts.metrics import Metrics
 from utils.plotting import Plotting
 
 
 class AutoTrain: 
-    ''' autotrains the model from scratch '''
+    ''' 
+    autotrains the model from scratch 
+    keep 1 instance per model since the naming depends on the modeltype selection in model training basemodel 
+    '''
     def __init__(self, args: ModelTrainingBasemodel) -> None:
         self.logger= logging.getLogger('main_logger')
         self.args = args 
@@ -252,7 +255,7 @@ class AutoTrain:
 
         ### first, train the kmeans model 
         # get the 
-        model.train_kmeans([xdata for xdata, _ in train_dataloader])
+        model.train_kmeans(torch.cat([xdata for xdata, _ in train_dataloader], dim = 0 ))
 
         ### continue onto training 
             # the data will be passed to kmeans for predict, and then the label will be concatenated before fnn predicts 
@@ -322,7 +325,7 @@ class AutoTrain:
                 loss.backward()
                 autoencoder_optimizer.step()
 
-                epoch_loss += loss.item
+                epoch_loss += loss.item()
 
             print(f'Autoencoder Epoch {epoch}, Loss {epoch_loss}')
 
@@ -334,7 +337,7 @@ class AutoTrain:
         # now model has forward with autoencoder's encoding layer
 
         # make optimizer, cannot reuse across different models, depends on different initializations 
-        fnn_optimizer = Adam(model.parameters(), lr = self.args.lr, weight_decay= 1e-2)
+        fnn_optimizer = Adam(model.parameters(), lr = self.args.lr, weight_decay=0 )# NO weight decay
 
         
         # # get loss function CEL or MSEL based on classification or regression 

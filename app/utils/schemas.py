@@ -97,10 +97,6 @@ class ModelParamsBasemodel(BaseModel):
     it will be subclasses with non accessible vars below 
     '''
 
-
-    # refer with either name or call 
-    model_type: ModelType = ModelType.slp # CALL with .name or .value as needed     
-
     # ### training loop specifications ------ 
     # load_model: bool = False  # decide to continue training from loaded model 
 
@@ -112,6 +108,9 @@ class ModelParamsBasemodel(BaseModel):
     hidden_sizes :list[int] = [30, 20 ]
     k_value: int| None = 11 
     autoencoder_embedding_size: int = 16 
+
+    patience: int = 5
+    min_delta: float = .005
 
 
 
@@ -131,9 +130,11 @@ class ModelTrainingBasemodel(ModelParamsBasemodel): # subclass
 
     # CALL note that all fields have defaults, can call with ModelTrainingBasemodel() 
     '''
+    # refer with either name or call 
+    model_type: ModelType = ModelType.slp # CALL with .name or .value as needed     
 
-    patience: int = 5
-    min_delta: float = .005
+    
+
     input_size: int = 53 # doesnt come up in api, but does show up in model dump 
     output_size: int = 2
     
@@ -237,7 +238,7 @@ class DriftDataBasemodel(BaseModel):
     # ge = greater than or equal to, gt= greater than 
 
     sample_percentage: int = Field(default = 10, gt= 0 , lt= 100  )
-    shift_multiplicative: float = Field (default = .10, gt=-2, lt= 2) # default = +.1 of standard deviation
+    shift_multiplicative: float = Field (default = .10, ge=-3, le= 3) # default = +.1 of standard deviation
 
 
     # can be set later on if wanted: 

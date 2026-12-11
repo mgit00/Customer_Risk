@@ -59,6 +59,8 @@ class ConstantFilenames(str, Enum): # changed from basemodel, keep these values 
 
 
     ### saved trained models 
+    all_model_losses_plot= f'data_saved/trained_models/all_model_losses.png'
+
         # just 1 file at a time, just needed to make the parent folders
         # cant do _name_, ValueError: _names_ are reserved for future Enum use 
     _slp= f'data_saved/trained_models/{ModelType.slp.name}/temp.pt'

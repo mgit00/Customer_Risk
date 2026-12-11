@@ -22,7 +22,8 @@ from utils.schemas import CustomerAttributes, KMeansExplorationBasemodel, ModelP
 from utils.constants import ConstantFilenames
 from src.data_scripts.drift_data import DriftData
 from src.data_scripts.data_processing import DataProcessing
-from src.model_scripts.auto_train import AutoTrain
+from utils.constants import ModelType
+from utils.plotting import Plotting
 
 from typing import Literal
 import json 
@@ -75,7 +76,11 @@ def starting():
 
 # for prediction
 @app.put('/customer_risk/') # {customer} inferred 
-def prediction_pipeline(request: Request, customer: CustomerAttributes = Depends()): 
+def prediction_pipeline(request: Request, model_type: ModelType, customer: CustomerAttributes = Depends()): 
+    '''
+    Given a customer, their credit application is evaluated 
+    '''
+
     '''
     this is called for the prediction step of the fastapi 
     the prediction will be done for the customer specified 
@@ -93,6 +98,11 @@ def prediction_pipeline(request: Request, customer: CustomerAttributes = Depends
 
 @app.post('/data_management')
 def manage_data(request: Request, option: Literal['reset_to_original_data', 'drift_data'], drift_settings: DriftDataBasemodel = Depends()): 
+    '''
+    This function manages the data. 
+    This is best used to simulate the way in which data will natually drift over time. 
+    '''
+    
     '''
     this function manages data 
     this will be called by the user 
@@ -122,6 +132,11 @@ def manage_data(request: Request, option: Literal['reset_to_original_data', 'dri
 @app.post('/update_model_training')
 def automatic_training(request: Request, specified_training_args: ModelParamsBasemodel= Depends()): 
     '''
+    This automatrically retrains all models if data has drifted too far. 
+    In the case that the data has drifted, the augmented data will be incorporated into training data. 
+    '''
+
+    '''
     this does automatic model retraining depending on the state of the data 
     this is called by the deploiyment service automatically 
     synchronous functions, try to do assynchronous def later on to prevent freezing of api # TODO 
@@ -141,36 +156,38 @@ def automatic_training(request: Request, specified_training_args: ModelParamsBas
     else: # no significant drift 
         return message
 
-    # there is significatn drift, so incorporate data  # FIXME 
+    # there is significatn drift, so incorporate data  
     DriftData.overwrite_drift()
 
 
     print(f'training args: {training_args.model_dump()}')
-    # data is incorporated, now retraining model 
-    request.app.state.main_driver.train_model(training_args)
-    # autotrain= AutoTrain()
-    # # autotrain.train_slp()
-    # autotrain.train_fnn()
+    # data is incorporated, now retraining models, each gets its own instance of basemodel as filenames are associated with it 
+    slp = ModelTrainingBasemodel(** specified_training_args.model_dump(), model_type=ModelType.slp)
+    fnn= ModelTrainingBasemodel(** specified_training_args.model_dump(), model_type=ModelType.fnn)
+    kmeans_fnn= ModelTrainingBasemodel(** specified_training_args.model_dump(), model_type=ModelType.kmeans_fnn)
+    autoencoder_fnn =ModelTrainingBasemodel(** specified_training_args.model_dump(), model_type=ModelType.autoencoder_fnn)
 
-    return FileResponse(training_args.plot_filepath + 'losses.png', media_type = 'image/png', 
+    request.app.state.main_driver.train_model(slp)
+    request.app.state.main_driver.train_model(fnn)
+    request.app.state.main_driver.train_model(kmeans_fnn)
+    request.app.state.main_driver.train_model(autoencoder_fnn)
+
+
+    # make plot with all of the models data 
+    Plotting().combine_all_plots(slp, fnn, kmeans_fnn, autoencoder_fnn)
+
+
+    return FileResponse(ConstantFilenames.all_model_losses_plot, media_type = 'image/png', 
                         headers= {
-                            'messages': json.dumps([message, 'data augmented with drifted data', 'model is trained and saved'])
+                            'messages': json.dumps([message, 'data augmented with drifted data', 'all models are retrained and saved'])
                         })
 
-# @app.post('/data_management/process_data/')
-# # def processing_data(request: Request, drift_data: bool, drift_settings: DriftDataBasemodel = DriftDataBasemodel() ): 
-# def processing_data(request: Request, drift_data: bool, drift_settings: DriftDataBasemodel = Depends() ): 
-#     '''
-#     this is called for putting the data through the processing pipeline
-#         creates the processing pipeline 
-#     if setting drift_data, then it shifts data 
-#     '''
-#     request.app.state.main_driver.process_data( drift_settings if drift_data else None)
-
-#     return 'original data is processed' if not drift_data else 'data is augmented'
 
 @app.post('/peek/data_drift/')
 def data_drifting(option: Literal['check_if_data_drifted', 'incorporate_drift', 'view_drift_stats']): 
+    '''
+    This is a helper function to peek at the states of the data and manually incorporate dirft
+    '''
     if option == 'check_if_data_drifted': 
         # checking 
         return DriftData.check_drift()[1]
@@ -193,6 +210,11 @@ def data_drifting(option: Literal['check_if_data_drifted', 'incorporate_drift', 
 @app.post('/peek/explore_kvalues/') # kmeans_args inferred 
 def exploring_kvalues(request: Request, kmeans_args: KMeansExplorationBasemodel = Depends()): 
     '''
+    This function produces the elbow curve for different K for the KMeans algorithm. 
+    This gives insight on which k value to choose when training the hybrid KMeans FNN model
+    '''
+
+    '''
     view kmeans algorithm at different k values 
     '''
     request.app.state.main_driver.explore_kvalues(kmeans_args)
@@ -201,19 +223,6 @@ def exploring_kvalues(request: Request, kmeans_args: KMeansExplorationBasemodel 
         # this is in constant filenames 
     image= ConstantFilenames.elbow_curve_for_kmeans
     return FileResponse(image, media_type= 'image/png')
-
-
-
-# @app.post('/explore/train_model/') # args inferred 
-# def training_model(request: Request, training_args: ModelTrainingBasemodel= Depends()): # can do Annotated[ModelTrainingBasemodel, Form()]
-#     '''
-#     train the model 
-#     '''
-#     # run the training pipeline 
-#     request.app.state.main_driver.train_model(training_args)
-
-#     # return the loss image 
-#     return FileResponse(training_args.plot_filepath + 'losses.png', media_type = 'image/png')
 
 
 
