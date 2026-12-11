@@ -5,15 +5,16 @@ develop the structure, with api endpoints in mind
 
 import logging 
 from utils.schemas import ConfigSettingsBasemodel
-from pipeline.utils import Utils
-from utils.schemas import CustomerAttributes, ModelTrainingBasemodel, KMeansExplorationBasemodel
-from utils.constants import ConstantFilenames
+from utils.utils import Utils
+from utils.schemas import CustomerAttributes, ModelTrainingBasemodel, KMeansExplorationBasemodel, DriftDataBasemodel
+from utils.constants import ConstantFilenames, ModelType
+from src.model_scripts.auto_train import AutoTrain
 
-from pipeline.data_processing import DataProcessing
-from pipeline.model_helper import ModelHelper
-from pipeline.clustering import Clustering
+from src.data_scripts.data_processing import DataProcessing
+from src.model_scripts.clustering import Clustering
 
-from pipeline.predict import PredictCustomer
+from src.model_scripts.predict import Predict
+from src.data_scripts.drift_data import DriftData
 
 # global, can move to seperate file later on if there are more global states to track 
     # this is simple for now, so define here 
@@ -72,45 +73,46 @@ class MainDriver:
         '''
         given customer id, give the risk of opening credit for that customer 
         '''
-        # DONE 
-        driver = PredictCustomer(customer)
+        # TODO 
+        driver = Predict()
         # pass onto rest of pipeline 
 
-        if not driver.check_requirements(): 
-            # raise HTTPException(status_code=404, detail="not all models are made")
-            return False, "not all models are made"
+        # if not driver.check_requirements(): 
+        #     # raise HTTPException(status_code=404, detail="not all models are made")
+        #     return False, "not all models are made"
         
-        if not driver.check_customer(): # check if customer exists in df 
-            # raise HTTPException(status_code=404, detail="customer id not found in dataset")
-            return False, "customer id not found in dataset"
+        # if not driver.check_customer(): # check if customer exists in df 
+        #     # raise HTTPException(status_code=404, detail="customer id not found in dataset")
+        #     return False, "customer id not found in dataset"
     
-        pred = driver.get_prediction()
+        pred = driver.prediction(customer)
             # sets off pipeline 
-        self.logger.info(f'customer {customer.id_number} is labeled as {pred}')
+        self.logger.info(f'model predicts: {pred}')
         return True, pred 
         pass 
 
 
     # DONE 
-    def process_data(self) -> None: 
+    def process_data(self, drift_data: None | DriftDataBasemodel ) -> None: 
         '''
         process the raw data using the data pipeline 
-        produce the k means curve plot to help choose k value when training
+        produce the data drifted data if needed 
         
         this does: 
         data processing 
-        kmeans k choosing  
+        data drift 
         '''
-        # this starts off the pipeline 
-        self.logger.debug('begin data processing')
-        dataprocessingclass = DataProcessing()
-        # first, do data processing 
-            # process the application record (x)
-            # process the credit record (y)
-            # get the joined data (x and y together)
-            # save the joined data (split as needed further down the pipeline )
-        dataprocessingclass.complete_data_processing()
-        self.logger.debug('finished data processing')
+        if not drift_data: 
+            # this starts off the pipeline 
+            self.logger.debug('begin data processing')
+            dataprocessingclass = DataProcessing()
+            dataprocessingclass.driver()
+            self.logger.debug('finished data processing')
+        else: 
+            self.logger.debug(f'begin data drift process: {drift_data.model_dump()}')
+            datadriftclass = DriftData()
+            datadriftclass.drift_driver(drift_data)
+            self.logger.debug('finished data drift')
         pass 
 
     # DONE
@@ -123,7 +125,7 @@ class MainDriver:
 
 
     # DONE 
-    def train_model(self, train_args: ModelTrainingBasemodel ) -> None: # TODO return type none?? 
+    def train_model(self, train_args: ModelTrainingBasemodel ) -> None: 
         '''
         train a given model with specifications 
         specifications can be done with fastapi endpoint intake 
@@ -133,11 +135,20 @@ class MainDriver:
         # then, do model building 
             # this is where the branching off has to be done 
             # build modular code so that i can reuse sections as needed 
-        modelhelper = ModelHelper(train_args)
-        modelhelper.driver()
+        modelhelper = AutoTrain(train_args)
+
+        # based on the model, choose the right trainign loop 
+        if train_args.model_type == ModelType.slp: 
+            modelhelper.train_slp()
+        elif train_args.model_type == ModelType.fnn: 
+            modelhelper.train_fnn()
+        elif train_args.model_type == ModelType.kmeans_fnn: 
+            modelhelper.train_kmeans_fnn()
+        else: # autoencoder kmeans 
+            modelhelper.train_autoencoder_fnn()
 
 
-        pass 
+        return  
 
 
 
@@ -167,14 +178,16 @@ class HelperDriver:
 # from utils.constants import ModelType
 # hd = MainDriver()
 # hd.start_app()
-# # hd.process_data()
-# '''
-# ### WORKING 
-# # hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .0001, batch_size = 64, epochs= 15, load_model = False))
-# # hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .001, epochs= 2, load_model = True))
-# '''
-# hd.train_model(ModelTrainingBasemodel(model_type= ModelType.slp, lr = .0001, batch_size = 64, epochs= 15, load_model = True))
+# hd.process_data( DriftDataBasemodel() )
+# hd.explore_kvalues(KMeansExplorationBasemodel(k_values= (5, 40)))
+'''
+### WORKING 
+# hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .0001, batch_size = 64, epochs= 15, load_model = False))
+# hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .001, epochs= 2, load_model = True))
+'''
+# hd.process_data()
+# hd.train_model(ModelTrainingBasemodel(model_type= ModelType.fnn, lr = .0001, batch_size = 200, epochs= 2, load_model = True))
 
-# # hd.calculate_customer_risk(CustomerAttributes())
+# hd.calculate_customer_risk(CustomerAttributes())
 
-# # python -m src.main_driver
+# python -m src.main_driver

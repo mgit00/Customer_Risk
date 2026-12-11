@@ -12,7 +12,11 @@ class ModelType(str, Enum):
     slp  = 'slp_model'
     fnn = 'fnn_model'
     kmeans_fnn = 'kmeans_fnn_model'
-    autoencoder_kmeans_fnn = 'autoencoder_kmeans_fnn_model'
+    autoencoder_fnn = 'autoencoder_fnn_model'
+    # decision_tree = 'decision_tree_model'
+    # autoencoder_kmeans_fnn = 'autoencoder_kmeans_fnn_model'
+
+
 
 
 class ConstantFilenames(str, Enum): # changed from basemodel, keep these values static  
@@ -33,17 +37,21 @@ class ConstantFilenames(str, Enum): # changed from basemodel, keep these values 
                 ... 
     '''
     ### data processing 
-    # customer credit application file - raw data 
-    application_record = 'dataset/application_record.csv'
-    # customer history - raw data 
-    credit_record = 'dataset/credit_record.csv' 
+    # # customer credit application file - raw data 
+    # application_record = 'dataset/application_record.csv'
+    # # customer history - raw data 
+    # credit_record = 'dataset/credit_record.csv' 
+    loan_record= 'dataset/Loan.csv' # raw data 
 
 
     ### processed data 
-    # saved pipeline
-    data_pipeline = 'data_saved/data_processing/application_record_pipeline.pkl'
-    # saved processed data file 
-    data_filename = 'data_saved/data_processing/data.csv'
+    # saved processed data file, used for model training 
+    data_filename = 'dataset/processed/torch_data.pt'
+    # augmented data file, used to check if data has drifted 
+    augmented_data_filename= 'dataset/processed/augmented_torch_data.pt'
+    # data statistics file
+    data_statistics = 'dataset/processed_statistics/torch_data.json'
+    augmented_data_statistics = 'dataset/processed_statistics/augmented_torch_data.json'
 
 
     ### for clustering model saving: 
@@ -51,11 +59,14 @@ class ConstantFilenames(str, Enum): # changed from basemodel, keep these values 
 
 
     ### saved trained models 
+    all_model_losses_plot= f'data_saved/trained_models/all_model_losses.png'
+
         # just 1 file at a time, just needed to make the parent folders
         # cant do _name_, ValueError: _names_ are reserved for future Enum use 
     _slp= f'data_saved/trained_models/{ModelType.slp.name}/temp.pt'
     _fnn= f'data_saved/trained_models/{ModelType.fnn.name}/temp.pt'
     _kmeans_fnn= f'data_saved/trained_models/{ModelType.kmeans_fnn.name}/temp.pt'
-    _autoencoder_kmeans_fnn= f'data_saved/trained_models/{ModelType.autoencoder_kmeans_fnn.name}/temp.pt'
+    # _autoencoder_kmeans_fnn= f'data_saved/trained_models/{ModelType.autoencoder_kmeans_fnn.name}/temp.pt'
+    _autoencoder_kmeans_fnn= f'data_saved/trained_models/{ModelType.autoencoder_fnn.name}/temp.pt'
 
 
