@@ -4,6 +4,8 @@ from typing import Literal # Self, for 3.11 or higher
 
 from utils.constants import ModelType
 
+from src.model_scripts.models import SLP, FNN, KMeansFNN, AutoencoderFNN
+
 # DONE make classes for settings, data processing, and model training- used for configuration
 
 class ConfigSettingsBasemodel(BaseModel): 
@@ -88,6 +90,31 @@ class KMeansExplorationBasemodel(BaseModel):
     k_values : tuple[int, int] = (2, 30)
 
 
+
+class ModelParamsBasemodel(BaseModel): 
+    '''
+    this contains the fields which are accessible through the api 
+    it will be subclasses with non accessible vars below 
+    '''
+
+
+    # refer with either name or call 
+    model_type: ModelType = ModelType.slp # CALL with .name or .value as needed     
+
+    # ### training loop specifications ------ 
+    # load_model: bool = False  # decide to continue training from loaded model 
+
+    batch_size: int = 64 # 32 1000 before, causing majority class collapse 
+    lr: float = .0001 
+    
+    max_epochs: int = 100
+    # not needed for all models
+    hidden_sizes :list[int] = [30, 20 ]
+    k_value: int| None = 11 
+    autoencoder_embedding_size: int = 16 
+
+
+
 '''
 for the training specifications to be done, there are some fields which are dependent on others 
 this means that the best thing to do is inherit basemodel classes 
@@ -95,31 +122,38 @@ the api will take in the input basemodel
     then, it will apply it to the larger model training basemodel to apply transfomations
 NOTE this seems to be the best way to do this, can adjust later on as needed 
 '''
-class ModelTrainingBasemodel(BaseModel): # subclass 
+class ModelTrainingBasemodel(ModelParamsBasemodel): # subclass 
     '''
     this model is to be used in the api endpoint intake 
     then, the api function will transform it to the larget model training basemodel 
         this applies the needed transformations 
         without confusing the user with too many options 
 
-    # CALL note that all fields have defaults 
+    # CALL note that all fields have defaults, can call with ModelTrainingBasemodel() 
     '''
 
-    # refer with either name or call 
-    model_type: ModelType = ModelType.slp # CALL with .name or .value as needed     
-
-    ### training loop specifications ------ 
-    load_model: bool = False  # decide to continue training from loaded model 
-
-    batch_size: int = 64 # 32 1000 before, causing majority class collapse 
-    lr: float = .0001 
-    epochs: int = 3 
-    # not needed for all models
-    hidden_sizes :list[int] = [30, 20 ]
-    output_size : int = 2 
-    k_value: int| None = 11 
-
-
+    patience: int = 5
+    min_delta: float = .005
+    input_size: int = 53 # doesnt come up in api, but does show up in model dump 
+    output_size: int = 2
+    
+    # @computed_field 
+    # @property 
+    # def model_definition(self): # -> returns model 
+    #     ''' 
+    #     this defines the models and returns it 
+    #     '''
+    #     if self.model_type == ModelType.slp: 
+    #         return SLP(input_size = self.input_size, output_size= self.output_size)
+    #     elif self.model_type == ModelType.fnn: 
+    #         return FNN( self.input_size, self.hidden_sizes, self.output_size)
+    #     elif self.model_type== ModelType.kmeans_fnn: 
+    #         # +1 input size for the cluster labels generated from the k means algo 
+    #         return KMeansFNN(self.k_value, self.input_size + 1 , self.hidden_sizes, self.output_size)
+    #     else: # self.model_type == ModelType.autoencoder_fnn: 
+    #         return AutoencoderFNN(self.k_value, self.input_size, self.hidden_sizes, self.output_size)
+    
+    
     @computed_field
     @property 
     def kmeans_model_filename(self) -> str: # optionally used in code depending on model
@@ -190,9 +224,8 @@ class ModelTrainingBasemodel(BaseModel): # subclass
     # private_model_filename: str = PrivateAttr(default = '') # note can remove, no need to set seperate private var definition 
     
 
-    
+  
 
-            
 
 
 

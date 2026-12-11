@@ -12,24 +12,11 @@ class ModelType(str, Enum):
     slp  = 'slp_model'
     fnn = 'fnn_model'
     kmeans_fnn = 'kmeans_fnn_model'
-    autoencoder_kmeans_fnn = 'autoencoder_kmeans_fnn_model'
+    autoencoder_fnn = 'autoencoder_fnn_model'
+    # decision_tree = 'decision_tree_model'
+    # autoencoder_kmeans_fnn = 'autoencoder_kmeans_fnn_model'
 
-class ModelSettings(int, Enum): 
-    '''
-    model settings across application
-    '''
-    input_size = 53
-    output_size = 2 
 
-class Levels(Enum): 
-    '''
-    used to choose argument choices
-    '''
-    TRAIN= 'train'
-    TEST= 'test'
-class LossFunc(Enum): 
-    MSE= 'mse'
-    CrossEntropyLoss= 'cel'
 
 
 class ConstantFilenames(str, Enum): # changed from basemodel, keep these values static  
@@ -77,6 +64,7 @@ class ConstantFilenames(str, Enum): # changed from basemodel, keep these values 
     _slp= f'data_saved/trained_models/{ModelType.slp.name}/temp.pt'
     _fnn= f'data_saved/trained_models/{ModelType.fnn.name}/temp.pt'
     _kmeans_fnn= f'data_saved/trained_models/{ModelType.kmeans_fnn.name}/temp.pt'
-    _autoencoder_kmeans_fnn= f'data_saved/trained_models/{ModelType.autoencoder_kmeans_fnn.name}/temp.pt'
+    # _autoencoder_kmeans_fnn= f'data_saved/trained_models/{ModelType.autoencoder_kmeans_fnn.name}/temp.pt'
+    _autoencoder_kmeans_fnn= f'data_saved/trained_models/{ModelType.autoencoder_fnn.name}/temp.pt'
 
 

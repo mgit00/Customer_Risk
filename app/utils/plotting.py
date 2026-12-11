@@ -53,7 +53,7 @@ class Plotting:
 
         # create the plot 
         plt.plot(range(state['epochs']), state['losses'], label = 'Train Losses' )
-        plt.plot(range(state['epochs']), state['testlosses'], label = 'Test Losses' )
+        plt.plot(range(state['epochs']), state['losses_test'], label = 'Test Losses' )
         
         plt.title('Train and Test Losses for: ' + args.model_type.name + ' '  + 'classification')
         plt.xlabel('Epochs')
@@ -67,7 +67,7 @@ class Plotting:
         # self.args.others['plot_files'].append(filename)
 
 
-        if state['loss_func_mode'] =='cel':
+        if state['mode'] =='cel':
             plt.close('all') 
             self.plot_accuracy(args, state)
             plt.close('all')
@@ -80,7 +80,7 @@ class Plotting:
         ''' for cel loss '''
         # create the plot 
         plt.plot(range(state['epochs']), state['accuracy'], label = 'Train Accuracy' )
-        plt.plot(range(state['epochs']), state['testaccuracy'], label = 'Test Accuracy' )
+        plt.plot(range(state['epochs']), state['accuracy_test'], label = 'Test Accuracy' )
         
         plt.title('Train and Test Accuracy for: ' + args.model_type.name + ' '  + 'classification')
         plt.xlabel('Epochs')
@@ -96,8 +96,8 @@ class Plotting:
     def plot_f1score(self, args, state): 
         ''' for cel loss '''
         # create the plot 
-        plt.plot(range(state['epochs']), state['f1'], label = 'Train F1 Score' )
-        plt.plot(range(state['epochs']), state['testf1'], label = 'Test F1 Score' )
+        plt.plot(range(state['epochs']), state['f1score'], label = 'Train F1 Score' )
+        plt.plot(range(state['epochs']), state['f1score_test'], label = 'Test F1 Score' )
         
         plt.title('Train and Test F1 Score for: ' + args.model_type.name + ' '  + 'classification')
         plt.xlabel('Epochs')

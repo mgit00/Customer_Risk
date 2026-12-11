@@ -2,8 +2,7 @@
 
 import logging 
 from utils.schemas import CustomerAttributes
-from pipeline.models import FNN
-from utils.constants import ModelSettings
+from src.model_scripts.models import FNN
 
 import pandas as pd 
 import torch 
@@ -42,9 +41,9 @@ class Predict:
 
 
         ### define model 
-        model = FNN(input_size = ModelSettings.input_size, 
+        model = FNN(input_size = loaded_model_state['args'].input_size, 
                     hidden_sizes = loaded_model_state['args'].hidden_sizes, 
-                    output_size = ModelSettings.output_size)
+                    output_size = loaded_model_state['args'].output_size)
         # load in state dict 
         model.load_state_dict(loaded_model_state['model_state_dict'])
         # place model in eval mode 

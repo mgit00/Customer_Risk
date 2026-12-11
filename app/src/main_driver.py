@@ -5,13 +5,13 @@ develop the structure, with api endpoints in mind
 
 import logging 
 from utils.schemas import ConfigSettingsBasemodel
-from pipeline.utils import Utils
+from utils.utils import Utils
 from utils.schemas import CustomerAttributes, ModelTrainingBasemodel, KMeansExplorationBasemodel, DriftDataBasemodel
-from utils.constants import ConstantFilenames
+from utils.constants import ConstantFilenames, ModelType
+from src.model_scripts.auto_train import AutoTrain
 
 from src.data_scripts.data_processing import DataProcessing
-from pipeline.model_helper import ModelHelper
-from pipeline.clustering import Clustering
+from src.model_scripts.clustering import Clustering
 
 from src.model_scripts.predict import Predict
 from src.data_scripts.drift_data import DriftData
@@ -135,10 +135,19 @@ class MainDriver:
         # then, do model building 
             # this is where the branching off has to be done 
             # build modular code so that i can reuse sections as needed 
-        modelhelper = ModelHelper(train_args)
-        modelhelper.driver()
+        modelhelper = AutoTrain(train_args)
 
-        pass 
+        # based on the model, choose the right trainign loop 
+        if train_args.model_type == ModelType.slp: 
+            modelhelper.train_slp()
+        elif train_args.model_type == ModelType.fnn: 
+            modelhelper.train_fnn()
+        elif train_args.model_type == ModelType.kmeans_fnn: 
+            modelhelper.train_kmeans_fnn()
+        else: # autoencoder kmeans 
+            modelhelper.train_autoencoder_fnn()
+
+        return  
 
 
 

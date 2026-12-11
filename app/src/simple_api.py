@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse
 from contextlib import asynccontextmanager
 
 from src.main_driver import MainDriver
-from utils.schemas import CustomerAttributes, KMeansExplorationBasemodel, ModelTrainingBasemodel, DriftDataBasemodel
+from utils.schemas import CustomerAttributes, KMeansExplorationBasemodel, ModelParamsBasemodel, DriftDataBasemodel, ModelTrainingBasemodel
 from utils.constants import ConstantFilenames
 from src.data_scripts.drift_data import DriftData
 from src.data_scripts.data_processing import DataProcessing
@@ -120,7 +120,7 @@ def manage_data(request: Request, option: Literal['reset_to_original_data', 'dri
 
 
 @app.post('/update_model_training')
-def automatic_training(request: Request): 
+def automatic_training(request: Request, specified_training_args: ModelParamsBasemodel= Depends()): 
     '''
     this does automatic model retraining depending on the state of the data 
     this is called by the deploiyment service automatically 
@@ -128,7 +128,10 @@ def automatic_training(request: Request):
     
     can try StreamingResponse with yield later on if updating withoug swaggerui, but uncessary for now 
     '''
-   
+
+    # adjust training args to get full args 
+    training_args = ModelTrainingBasemodel(** specified_training_args.model_dump()) # turn into dict and process through subclass
+    
     # run the steps 
     # check if data has drifted 
     checking_drift, message= DriftData.check_drift()
@@ -141,11 +144,15 @@ def automatic_training(request: Request):
     # # there is significatn drift, so incorporate data  # FIXME 
     # DriftData.overwrite_drift()
 
-    # data is incorporated, now retraining model 
-    autotrain= AutoTrain()
-    autotrain.train()
 
-    return FileResponse(autotrain.args.plot_filepath + 'losses.png', media_type = 'image/png', 
+    print(f'training args: {training_args.model_dump()}')
+    # data is incorporated, now retraining model 
+    request.app.state.main_driver.train_model(training_args)
+    # autotrain= AutoTrain()
+    # # autotrain.train_slp()
+    # autotrain.train_fnn()
+
+    return FileResponse(training_args.plot_filepath + 'losses.png', media_type = 'image/png', 
                         headers= {
                             'messages': json.dumps([message, 'data augmented with drifted data', 'model is trained and saved'])
                         })
@@ -183,7 +190,7 @@ def data_drifting(option: Literal['check_if_data_drifted', 'incorporate_drift', 
         return {'current dataset': current, 'drifted dataset': augmented}
 
 
-@app.post('/explore/explore_kvalues/') # kmeans_args inferred 
+@app.post('/peek/explore_kvalues/') # kmeans_args inferred 
 def exploring_kvalues(request: Request, kmeans_args: KMeansExplorationBasemodel = Depends()): 
     '''
     view kmeans algorithm at different k values 
@@ -197,16 +204,16 @@ def exploring_kvalues(request: Request, kmeans_args: KMeansExplorationBasemodel 
 
 
 
-@app.post('/explore/train_model/') # args inferred 
-def training_model(request: Request, training_args: ModelTrainingBasemodel= Depends()): # can do Annotated[ModelTrainingBasemodel, Form()]
-    '''
-    train the model 
-    '''
-    # run the training pipeline 
-    request.app.state.main_driver.train_model(training_args)
+# @app.post('/explore/train_model/') # args inferred 
+# def training_model(request: Request, training_args: ModelTrainingBasemodel= Depends()): # can do Annotated[ModelTrainingBasemodel, Form()]
+#     '''
+#     train the model 
+#     '''
+#     # run the training pipeline 
+#     request.app.state.main_driver.train_model(training_args)
 
-    # return the loss image 
-    return FileResponse(training_args.plot_filepath + 'losses.png', media_type = 'image/png')
+#     # return the loss image 
+#     return FileResponse(training_args.plot_filepath + 'losses.png', media_type = 'image/png')
 
 
 

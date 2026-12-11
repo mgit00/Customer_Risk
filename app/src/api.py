@@ -152,3 +152,8 @@ def training_model(request: Request, training_args: ModelTrainingBasemodel= Depe
 
 
 
+@app.post('/train_models/slp/')
+def temp(request: Request, training_args)
+
+    if config.model_type == 'slp': 
+
