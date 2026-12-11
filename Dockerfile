@@ -23,7 +23,7 @@ RUN pip install --no-cache-dir -r /code/requirements.txt awslambdaric
 ENV PYTHONPATH "${PYTHONPATH}:/code/"
 
 
-# add python code to image 
+# add python code to image , rebuild is easy 
 COPY ./app/ /code/
 # COPY app/ . #  . means /code -- or 
 
