@@ -15,7 +15,7 @@ COPY ./app/requirements_pip.txt /code/requirements.txt
     # --no-cache-dir since no need to cache inside 
     # pip install will be run once in the container, so keeping cache is taking uncessary space 
     # prevents bloated image 
-RUN pip install --no-cache-dir -r /code/requirements.txt awslambdaric mangum 
+RUN pip install --no-cache-dir -r /code/requirements.txt awslambdaric #  mangum 
     # awslambdaric (required so images run on AWS Lambda)
     # mangum so that the aws json can interact with fastapi 
 
